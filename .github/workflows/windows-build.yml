@@ -22,8 +22,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: nexora-browser/package-lock.json
+      - name: Verify source package
+        working-directory: nexora-browser
+        run: |
+          if (!(Test-Path package.json)) { throw "nexora-browser/package.json is missing" }
       - name: Install dependencies
         working-directory: nexora-browser
         run: npm install --no-audit --no-fund
