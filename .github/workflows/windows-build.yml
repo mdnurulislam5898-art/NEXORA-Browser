@@ -1,0 +1,39 @@
+name: Build NEXORA Browser for Windows
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "nexora-browser/**"
+      - ".github/workflows/windows-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: nexora-browser/package-lock.json
+      - name: Install dependencies
+        working-directory: nexora-browser
+        run: npm install --no-audit --no-fund
+      - name: Build Windows x64 installer
+        working-directory: nexora-browser
+        run: npm run dist:win
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: NEXORA-Browser-Windows-x64
+          path: nexora-browser/release/*.exe
+          if-no-files-found: error
+          retention-days: 14
